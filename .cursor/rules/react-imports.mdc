@@ -1,0 +1,75 @@
+---
+description: React hooks와 API를 사용할 때 `React.useState()` 같은 네임스페이스 접근 방식 대신 `import { useState } from "react"`와 같이 명시적으로 필요한 것만 import하여 사용하도록 강제합니다. Tree-shaking 최적화와 코드 명확성을 위해 필수입니다.
+alwaysApply: false
+---
+
+# React Hooks 및 API Import 규칙
+
+## 규칙
+
+React의 hooks와 API를 사용할 때는 `React.useState()` 같은 네임스페이스 접근 방식 대신, 명시적으로 필요한 것만 import하여 사용해야 합니다.
+
+## 올바른 사용법
+
+### ✅ 권장 방식
+
+```typescript
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+  useContext,
+  useId,
+} from "react";
+import { createElement, createContext, type ComponentProps } from "react";
+
+// 사용
+const [state, setState] = useState(false);
+useEffect(() => {}, []);
+const memoized = useMemo(() => {}, []);
+const ref = useRef(null);
+const context = useContext(MyContext);
+const id = useId();
+const element = createElement("div", {});
+```
+
+### ❌ 피해야 할 방식
+
+```typescript
+import React from "react";
+
+// 사용
+const [state, setState] = React.useState(false);
+React.useEffect(() => {}, []);
+React.useMemo(() => {}, []);
+React.useRef(null);
+React.useContext(MyContext);
+React.useId();
+React.createElement("div", {});
+```
+
+## 적용 대상
+
+다음 React API들은 모두 명시적 import를 사용해야 합니다:
+
+- **Hooks**: `useState`, `useEffect`, `useCallback`, `useMemo`, `useRef`, `useContext`, `useReducer`, `useId`, `useLayoutEffect`, `useImperativeHandle`, `useDebugValue`, `useTransition`, `useDeferredValue`, `useSyncExternalStore`, `useInsertionEffect`
+- **API**: `createElement`, `createContext`, `forwardRef`, `memo`, `lazy`, `Suspense`, `StrictMode`
+- **Types**: `ComponentProps`, `ComponentPropsWithoutRef`, `ComponentPropsWithRef`, `FC`, `ReactNode`, `ReactElement`, 등
+
+## 예외
+
+다음 경우에는 `import * as React from "react"`를 사용할 수 있습니다:
+
+1. 타입만 사용하는 경우 (예: `React.ComponentProps<"div">`)
+   - 하지만 `type ComponentProps`를 import하는 것을 권장합니다.
+
+2. 외부 라이브러리와의 호환성을 위해 필요한 경우
+
+## 이유
+
+1. **Tree-shaking 최적화**: 필요한 것만 import하면 번들 크기가 줄어듭니다.
+2. **명확성**: 어떤 React 기능을 사용하는지 명확하게 알 수 있습니다.
+3. **일관성**: 프로젝트 전체에서 일관된 코드 스타일을 유지합니다.
+4. **타입 안정성**: TypeScript에서 더 나은 타입 추론을 제공합니다.
